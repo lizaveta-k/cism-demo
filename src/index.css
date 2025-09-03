@@ -11,16 +11,13 @@
   --color-dark-grey: #6c757d;
   --color-white: #ffffff;
   --color-red: #dc3545;
+  --color-blue: #0d6efd;
   --shadow-primary: 0px 0px 10px rgba(0, 0, 0, 0.1);
 }
 
 @layer base {
   body {
-    height: 80vh;
     padding: 0 3.5rem 3.5rem 3.5rem;
     background-color: var(--color-primary-bg);
-  }
-  #app {
-    height: 100%;
   }
 }

@@ -1,5 +1,35 @@
 <script setup lang="ts">
+import { ref, shallowRef, watch } from 'vue'
+import { refDebounced } from '@vueuse/core'
 import DocumentList from './DocumentList.vue'
+import { useDocumentStore } from '@/stores/documentStore'
+import { getDocuments } from '@/services/documentService'
+import type { Document } from '@/types/document'
+import { toast } from 'vue3-toastify'
+
+const store = useDocumentStore()
+
+const searchString = shallowRef('')
+const debouncedSearchString = refDebounced(searchString, 300)
+
+const isLoading = ref(false)
+
+watch(debouncedSearchString, async () => {
+  try {
+    store.$reset()
+    isLoading.value = true
+    const data: Document[] = await getDocuments(debouncedSearchString.value)
+    store.loadDocuments(data)
+  } catch (e) {
+    toast(`Ошибка поиска: ${e}`, {
+      autoClose: 5000,
+      type: 'error',
+      position: toast.POSITION.TOP_CENTER,
+    })
+  } finally {
+    isLoading.value = false
+  }
+})
 </script>
 
 <template>
@@ -9,7 +39,8 @@ import DocumentList from './DocumentList.vue'
       type="text"
       class="px-6 py-4 text-sm border border-secondary-grey border-solid rounded-lg mb-7"
       placeholder="Введите ID документа"
+      v-model="searchString"
     />
-    <DocumentList />
+    <DocumentList :isLoading />
   </div>
 </template>
